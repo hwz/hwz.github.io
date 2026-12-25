@@ -1,0 +1,94 @@
+const root = document.documentElement
+const toggle = document.querySelector('.switch')
+const sides = document.querySelectorAll('[data-side]')
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
+
+const clamp = x => Math.max(0, Math.min(1, x))
+function smoothstep(from, to, t) {
+  const x = clamp((t - from) / (to - from))
+  return x * x * (3 - 2 * x)
+}
+
+// All light, type and photo changes follow the same playhead, even when reversed.
+let light = 0
+let frame
+let showingNight
+
+function render(t) {
+  light = t
+  const afterDark = t >= 0.54
+  const sky = smoothstep(0.27, 0.86, t)
+  const dusk = smoothstep(0.03, 0.48, t) * (1 - smoothstep(0.48, 0.95, t))
+
+  root.style.setProperty('--time', t)
+  root.style.setProperty('--sky', sky)
+  root.style.setProperty('--dusk', dusk)
+  root.style.setProperty('--ink', smoothstep(0.49, 0.56, t))
+  root.style.setProperty('--reveal', smoothstep(0, 0.19, Math.abs(t - 0.54)))
+  if (showingNight !== afterDark) {
+    showingNight = afterDark
+    root.dataset.mode = afterDark ? 'night' : 'day'
+    for (const side of sides) {
+      const hidden = side.dataset.side !== root.dataset.mode
+      side.inert = hidden
+      side.setAttribute('aria-hidden', hidden)
+    }
+  }
+}
+
+let destination
+let scheduleTimer
+function setMode(target, animate = true) {
+  destination = target
+  toggle.setAttribute('aria-checked', target === 1)
+  toggle.title = target ? 'Switch to day' : 'Switch to night'
+
+  cancelAnimationFrame(frame)
+  if (!animate || reduceMotion.matches || target === light) {
+    render(target)
+    return
+  }
+  const from = light
+  const duration = 1960 * Math.abs(target - from)
+  const start = performance.now()
+  function tick(now) {
+    const elapsed = clamp((now - start) / duration)
+    const eased = (1 - Math.cos(elapsed * Math.PI)) / 2
+    render(from + (target - from) * eased)
+    if (elapsed < 1) frame = requestAnimationFrame(tick)
+    else render(target)
+  }
+  frame = requestAnimationFrame(tick)
+}
+
+function switchMode() {
+  clearTimeout(scheduleTimer)
+  setMode(1 - destination)
+}
+
+toggle.addEventListener('click', switchMode)
+
+function updateScheduledMode() {
+  const now = new Date()
+  const scheduled = brooklynMode(now) === 'night' ? 1 : 0
+  if (scheduled !== destination) setMode(scheduled, destination !== undefined)
+  scheduleTimer = setTimeout(updateScheduledMode, 60000 - now.getTime() % 60000)
+}
+
+updateScheduledMode()
+
+// A small repeating tile gives the gradients a printed texture at any size.
+function paperGrain() {
+  const tile = document.createElement('canvas')
+  tile.width = tile.height = 160
+  const ctx = tile.getContext('2d')
+  const grain = ctx.createImageData(tile.width, tile.height)
+  for (let i = 0; i < grain.data.length; i += 4) {
+    const tone = Math.random() * 255
+    grain.data[i] = grain.data[i + 1] = grain.data[i + 2] = tone
+    grain.data[i + 3] = 255
+  }
+  ctx.putImageData(grain, 0, 0)
+  document.querySelector('.grain').style.backgroundImage = 'url(' + tile.toDataURL() + ')'
+}
+paperGrain()
