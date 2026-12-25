@@ -4,12 +4,6 @@
   font-display: swap;
 }
 @font-face {
-  font-family: Instrument;
-  font-style: italic;
-  src: url("fonts/instrument-serif-italic.woff2") format("woff2");
-  font-display: swap;
-}
-@font-face {
   font-family: DM;
   src: url("fonts/dm-sans.woff2") format("woff2");
   font-weight: 100 900;
@@ -103,15 +97,24 @@ a svg {
   pointer-events: none;
 }
 .art {
+  container-type: size;
+  --portrait-width: 69cqw;
+  --portrait-height: 100cqh;
+  --crop-x: 55%;
+  --crop-y: .51;
+  /* Track the ledge at y=1130 in the 1118 × 1676 photo after object-fit: cover. */
+  --image-height: max(var(--portrait-height), var(--portrait-width) * 1676 / 1118);
+  --ledge-y: calc(var(--portrait-height) * var(--crop-y) + var(--image-height) * (1130 / 1676 - var(--crop-y)));
+  --horizon-height: min(var(--ledge-y), 100cqh);
   --sun-x: 53%;
-  --horizon-height: 66%;
   z-index: -1;
   overflow: hidden;
   background: radial-gradient(ellipse 36% 54% at 52% 90%, #e2694a26, transparent);
 }
 .portrait {
   left: auto;
-  width: 69%;
+  width: var(--portrait-width);
+  height: var(--portrait-height);
   pointer-events: auto;
   cursor: url("moon.svg") 16 16, pointer;
   mask-image: linear-gradient(90deg, transparent 4%, #0001 19%, #0008 39%, #000 59%);
@@ -119,7 +122,7 @@ a svg {
 [data-mode="night"] .portrait { cursor: url("sun.svg") 16 16, pointer; }
 .portrait img {
   object-fit: cover;
-  object-position: 55% 51%;
+  object-position: var(--crop-x) calc(100% * var(--crop-y));
 }
 .day-photo {
   filter: grayscale(1) brightness(1.8) contrast(1.08);
@@ -152,7 +155,7 @@ a svg {
   height: var(--horizon-height);
   overflow: hidden;
   opacity: var(--dusk);
-  mask-image: linear-gradient(#000 96%, transparent);
+  mask-image: linear-gradient(#000 calc(100% - 3px), transparent);
 }
 .sun {
   width: min(10vw, 17vh);
@@ -214,11 +217,6 @@ h1 {
   white-space: nowrap;
   color: var(--day-ink);
   opacity: calc(1 - var(--name-mix));
-}
-h1 i {
-  margin-right: .012em;
-  margin-left: -.041em;
-  font-weight: 400;
 }
 .name-neon {
   --tube-light: #fff1e3;
@@ -299,8 +297,8 @@ nav a { gap: .25em; min-height: 40px; }
 }
 
 @media (max-aspect-ratio: 5/4) {
-  .portrait { width: 77%; mask-image: linear-gradient(90deg, transparent 14%, #0002 34%, #000 60%); }
-  .portrait img { object-position: 40% 50%; }
+  .art { --portrait-width: 77cqw; --crop-x: 40%; --crop-y: .5; }
+  .portrait { mask-image: linear-gradient(90deg, transparent 14%, #0002 34%, #000 60%); }
   .bio { width: 42vw; }
 }
 @media (max-width: 760px) and (max-aspect-ratio: 5/4), (max-aspect-ratio: 4/5), (max-width: 550px) {
@@ -313,14 +311,16 @@ nav a { gap: .25em; min-height: 40px; }
   .switch svg { width: 27px; height: 27px; }
   .email { font-size: 15px; }
   .portrait {
-    height: 60%;
-    width: 100%;
     mask-image: linear-gradient(to top, transparent 1%, #0003 14%, #000 40%);
   }
-  .portrait img { object-position: 54% 43%; }
   .art {
-    --sun-x: 29%;
-    --horizon-height: 46%;
+    --portrait-width: 100cqw;
+    --portrait-height: 60cqh;
+    --crop-x: 54%;
+    --crop-y: .43;
+    --sun-x: 32%;
+    /* Keep the sun above the name when the ledge falls outside the crop. */
+    --horizon-height: min(var(--ledge-y), 48cqh);
   }
   .art::after { background: linear-gradient(#10090dc9, transparent 19%); }
   .sun { width: 21vw; }
@@ -340,7 +340,7 @@ nav a { gap: .25em; min-height: 40px; }
   nav { margin-top: 10px; gap: clamp(16px, 5vw, 32px); }
 }
 @media (max-height: 720px) and (max-aspect-ratio: 5/4) and (max-width: 760px), (max-height: 720px) and (max-width: 550px) {
-  .portrait { height: 49%; }
+  .art { --portrait-height: 49cqh; }
   .bio { font-size: 16px; }
   main { margin-top: 155px; padding-bottom: 5px; }
 }
@@ -359,7 +359,7 @@ nav a { gap: .25em; min-height: 40px; }
   .bio { animation: arrive .85s .1s both; }
   .portrait img {
     scale: calc(1 + var(--dusk) * .06);
-    transform-origin: 63% 46%;
+    transform-origin: 32% var(--horizon-height);
     animation: develop 1.3s cubic-bezier(.25,.6,.2,1) both;
   }
   .switch:active { scale: .97; }
