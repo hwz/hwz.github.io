@@ -26,6 +26,11 @@
   src: url("fonts/barlow-condensed.woff2") format("woff2");
   font-weight: 300;
   font-display: swap;
+  /* Match the daytime face's cap height and baseline. */
+  size-adjust: 103%;
+  ascent-override: 96%;
+  descent-override: 30%;
+  line-gap-override: 0%;
 }
 
 :root {
@@ -207,6 +212,7 @@ h1 {
   letter-spacing: -.046em;
 }
 .name-print {
+  text-transform: uppercase;
   white-space: nowrap;
   opacity: var(--day-name);
 }
@@ -219,11 +225,12 @@ h1 i {
   --tube-light: #fff1e3;
   --tube-color: #ff5935;
   position: absolute;
-  top: 49%;
-  left: .005em;
-  transform: translateY(-50%);
-  font: 300 .88em/.95 "Barlow Condensed", "Arial Narrow", sans-serif;
-  letter-spacing: .07em;
+  top: 0;
+  left: 0;
+  transform: scaleX(.92);
+  transform-origin: top left;
+  font: 300 1em/.86 "Barlow Condensed", "Arial Narrow", sans-serif;
+  letter-spacing: .032em;
   text-transform: uppercase;
   white-space: nowrap;
   opacity: var(--night-name);
@@ -324,8 +331,8 @@ nav a { gap: .25em; min-height: 40px; }
     margin-top: max(28svh, 165px);
     padding: 0 0 5svh;
   }
-  .hero-name { font-size: clamp(78px, min(28vw, 12svh), 160px); }
-  .name-neon { font-size: .81em; }
+  .hero-name { font-size: clamp(68px, min(24vw, 12svh), 160px); }
+  .background-name { right: -.12em; }
   .bio {
     font-size: clamp(17px, 3.8vw, 22px);
     width: min(100%, 25em);
