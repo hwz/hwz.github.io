@@ -39,17 +39,16 @@
   --sky: var(--time);
   --ink: var(--time);
   --reveal: 1;
-  --day-name: 1;
-  --night-name: 0;
+  --name-mix: 0;
+  --day-ink: #161413;
   --paper: color-mix(in srgb, #f9f8f3, #120e0f calc(var(--sky) * 100%));
-  --text: color-mix(in srgb, #161413, #fff5df calc(var(--ink) * 100%));
+  --text: color-mix(in srgb, var(--day-ink), #fff5df calc(var(--ink) * 100%));
   --accent: color-mix(in srgb, #cd3629, #ff6445 calc(var(--ink) * 100%));
   --gutter: clamp(36px, 6.2vw, 144px);
 }
 :root[data-mode="night"] {
   --time: 1;
-  --day-name: 0;
-  --night-name: 1;
+  --name-mix: 1;
 }
 
 * { box-sizing: border-box; }
@@ -212,9 +211,9 @@ h1 {
   letter-spacing: -.046em;
 }
 .name-print {
-  text-transform: uppercase;
   white-space: nowrap;
-  opacity: var(--day-name);
+  color: var(--day-ink);
+  opacity: calc(1 - var(--name-mix));
 }
 h1 i {
   margin-right: .012em;
@@ -227,13 +226,13 @@ h1 i {
   position: absolute;
   top: 0;
   left: 0;
-  transform: scaleX(.92);
+  transform: scaleX(.74);
   transform-origin: top left;
   font: 300 1em/.86 "Barlow Condensed", "Arial Narrow", sans-serif;
   letter-spacing: .032em;
   text-transform: uppercase;
   white-space: nowrap;
-  opacity: var(--night-name);
+  opacity: var(--name-mix);
   color: var(--tube-light);
   -webkit-text-stroke: .009em var(--tube-color);
   paint-order: stroke fill;

@@ -24,9 +24,8 @@ function render(t) {
   root.style.setProperty('--sky', sky)
   root.style.setProperty('--dusk', dusk)
   root.style.setProperty('--ink', smoothstep(0.49, 0.56, t))
-  root.style.setProperty('--day-name', 1 - smoothstep(0.27, 0.5, t))
-  root.style.setProperty('--night-name', smoothstep(0.58, 0.96, t))
-  root.style.setProperty('--reveal', afterDark ? smoothstep(0.61, 0.92, t) : 1 - smoothstep(0.26, 0.49, t))
+  root.style.setProperty('--name-mix', smoothstep(0.42, 0.71, t))
+  root.style.setProperty('--reveal', afterDark ? smoothstep(0.55, 0.78, t) : 1 - smoothstep(0.32, 0.55, t))
   if (showingNight !== afterDark) {
     showingNight = afterDark
     root.dataset.mode = afterDark ? 'night' : 'day'
