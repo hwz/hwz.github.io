@@ -16,15 +16,17 @@ let showingNight
 
 function render(t) {
   light = t
-  const afterDark = t >= 0.54
-  const sky = smoothstep(0.27, 0.86, t)
-  const dusk = smoothstep(0.03, 0.48, t) * (1 - smoothstep(0.48, 0.95, t))
+  const afterDark = t >= 0.55
+  const sky = smoothstep(0.17, 0.9, t)
+  const dusk = smoothstep(0.02, 0.43, t) * (1 - smoothstep(0.44, 0.9, t))
 
   root.style.setProperty('--time', t)
   root.style.setProperty('--sky', sky)
   root.style.setProperty('--dusk', dusk)
   root.style.setProperty('--ink', smoothstep(0.49, 0.56, t))
-  root.style.setProperty('--reveal', smoothstep(0, 0.19, Math.abs(t - 0.54)))
+  root.style.setProperty('--day-name', 1 - smoothstep(0.27, 0.5, t))
+  root.style.setProperty('--night-name', smoothstep(0.58, 0.96, t))
+  root.style.setProperty('--reveal', afterDark ? smoothstep(0.61, 0.92, t) : 1 - smoothstep(0.26, 0.49, t))
   if (showingNight !== afterDark) {
     showingNight = afterDark
     root.dataset.mode = afterDark ? 'night' : 'day'
@@ -49,7 +51,7 @@ function setMode(target, animate = true) {
     return
   }
   const from = light
-  const duration = 1960 * Math.abs(target - from)
+  const duration = 2250 * Math.abs(target - from)
   const start = performance.now()
   function tick(now) {
     const elapsed = clamp((now - start) / duration)

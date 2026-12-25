@@ -34,12 +34,18 @@
   --sky: var(--time);
   --ink: var(--time);
   --reveal: 1;
+  --day-name: 1;
+  --night-name: 0;
   --paper: color-mix(in srgb, #f9f8f3, #120e0f calc(var(--sky) * 100%));
   --text: color-mix(in srgb, #161413, #fff5df calc(var(--ink) * 100%));
   --accent: color-mix(in srgb, #cd3629, #ff6445 calc(var(--ink) * 100%));
   --gutter: clamp(36px, 6.2vw, 144px);
 }
-:root[data-mode="night"] { --time: 1; }
+:root[data-mode="night"] {
+  --time: 1;
+  --day-name: 0;
+  --night-name: 1;
+}
 
 * { box-sizing: border-box; }
 body, h1, p { margin: 0; }
@@ -93,6 +99,8 @@ a svg {
   pointer-events: none;
 }
 .art {
+  --sun-x: 53%;
+  --horizon-height: 66%;
   z-index: -1;
   overflow: hidden;
   background: radial-gradient(ellipse 36% 54% at 52% 90%, #e2694a26, transparent);
@@ -111,7 +119,7 @@ a svg {
 }
 .day-photo {
   filter: grayscale(1) brightness(1.8) contrast(1.08);
-  opacity: calc(.91 * (1 - var(--sky)));
+  opacity: .91;
 }
 .night-photo { opacity: var(--sky); }
 .portrait::after {
@@ -131,12 +139,13 @@ a svg {
 /* Last light stays at the horizon while the sun passes below it. */
 .afterglow {
   background:
-    radial-gradient(ellipse 41% 31% at 52% 66%, #ffcc78, transparent),
-    linear-gradient(#441e54a6, #c94152bb 34%, #ff673b 65%, #c8362399 76%, #65234444);
+    radial-gradient(ellipse 39% 27% at var(--sun-x) var(--horizon-height), #ffca7880, transparent),
+    linear-gradient(#38204a85, #a738504d calc(var(--horizon-height) - 25%),
+      #ff734c75 var(--horizon-height), #7c2d3f5c calc(var(--horizon-height) + 19%), #26132566);
   opacity: var(--dusk);
 }
 .horizon {
-  height: 66%;
+  height: var(--horizon-height);
   overflow: hidden;
   opacity: var(--dusk);
   mask-image: linear-gradient(#000 96%, transparent);
@@ -145,7 +154,7 @@ a svg {
   width: min(10vw, 17vh);
   aspect-ratio: 1;
   position: absolute;
-  left: 52%;
+  left: var(--sun-x);
   top: calc(12% + var(--time) * 144%);
   translate: -50% -50%;
   border-radius: 50%;
@@ -187,18 +196,20 @@ main {
   letter-spacing: -.06em;
   white-space: nowrap;
   color: var(--accent);
-  opacity: calc(.13 + var(--ink) * .06);
+  opacity: calc((.13 + var(--ink) * .06) * (1 - var(--dusk) * .7));
   pointer-events: none;
   user-select: none;
 }
 h1 {
-  --neon: calc(var(--sky) * (1 - var(--dusk)));
   position: relative;
   margin-left: -.032em;
   font: 400 1em/.86 Instrument, 'Times New Roman', serif;
   letter-spacing: -.046em;
 }
-.name-print { opacity: calc(1 - var(--neon)); }
+.name-print {
+  white-space: nowrap;
+  opacity: var(--day-name);
+}
 h1 i {
   margin-right: .012em;
   margin-left: -.041em;
@@ -215,7 +226,7 @@ h1 i {
   letter-spacing: .07em;
   text-transform: uppercase;
   white-space: nowrap;
-  opacity: var(--neon);
+  opacity: var(--night-name);
   color: var(--tube-light);
   -webkit-text-stroke: .009em var(--tube-color);
   paint-order: stroke fill;
@@ -301,10 +312,12 @@ nav a { gap: .25em; min-height: 40px; }
     mask-image: linear-gradient(to top, transparent 1%, #0003 14%, #000 40%);
   }
   .portrait img { object-position: 54% 43%; }
+  .art {
+    --sun-x: 29%;
+    --horizon-height: 46%;
+  }
   .art::after { background: linear-gradient(#10090dc9, transparent 19%); }
   .sun { width: 21vw; }
-  .horizon { height: 46%; }
-  .afterglow { background-position: center bottom; background-size: 100% 155%; }
   main {
     width: 100%;
     grid-row: 3;
@@ -336,7 +349,7 @@ nav a { gap: .25em; min-height: 40px; }
 
 @media (prefers-reduced-motion: no-preference) {
   .hero-name { animation: arrive .75s cubic-bezier(.18,.7,.25,1) both; }
-  [data-mode="night"] .name-neon { animation: neon-start .55s .6s both; }
+  [data-mode="night"] .name-neon { animation: neon-start .55s .28s both; }
   .bio { animation: arrive .85s .1s both; }
   .portrait img {
     scale: calc(1 + var(--dusk) * .06);
