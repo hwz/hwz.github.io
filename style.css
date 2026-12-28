@@ -71,12 +71,6 @@ a:focus-visible, button:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 5px;
 }
-.symbols { display: none; }
-a svg {
-  width: .92em;
-  height: .92em;
-  transition: transform .35s;
-}
 .cover {
   position: relative;
   isolation: isolate;
@@ -269,7 +263,7 @@ nav {
   font-weight: 500;
   letter-spacing: -.01em;
 }
-nav a { gap: .25em; min-height: 40px; }
+nav a { min-height: 40px; }
 .switch {
   justify-content: center;
   width: 44px;
@@ -299,7 +293,6 @@ nav a { gap: .25em; min-height: 40px; }
 .morphing-cursor .phase-cursor { display: block; }
 @media (hover: hover) {
   a:hover { color: var(--accent); }
-  a:hover svg { transform: translate(2px,-2px); }
   .switch:hover svg { transform: rotate(-12deg) scale(1.1); }
 }
 
