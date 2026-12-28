@@ -6,7 +6,7 @@
   <title>hwz</title>
   <meta property="og:site_name" content="hwz">
   <meta name="description" content="Helen Wei Zeng in Brooklyn, NY. Product at Linear by day. Metalsmithing, film, and public transit by night.">
-  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="icon" href="mark.svg?v=black" type="image/svg+xml">
   <link rel="preload" href="fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/noto-serif-sc.woff2" as="font" type="font/woff2" crossorigin>
   <script>
@@ -21,7 +21,7 @@
     }
     function applyMode(mode) {
       document.documentElement.dataset.mode = mode
-      document.querySelector('link[rel="icon"]').href = mode === 'night' ? 'mark-night.svg' : 'mark.svg'
+      document.querySelector('link[rel="icon"]').href = mode === 'night' ? 'mark-night.svg?v=red' : 'mark.svg?v=black'
     }
     applyMode(brooklynMode(new Date()))
   </script>
