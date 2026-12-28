@@ -116,10 +116,10 @@ a svg {
   width: var(--portrait-width);
   height: var(--portrait-height);
   pointer-events: auto;
-  cursor: url("moon.svg") 20 20, pointer;
+  cursor: url("moon.svg?v=phase") 20 20, pointer;
   mask-image: linear-gradient(90deg, transparent 4%, #0001 19%, #0008 39%, #000 59%);
 }
-[data-mode="night"] .portrait { cursor: url("sun.svg") 20 20, pointer; }
+[data-mode="night"] .portrait { cursor: url("sun.svg?v=phase") 20 20, pointer; }
 .portrait img {
   object-fit: cover;
   object-position: var(--crop-x) calc(100% * var(--crop-y));
@@ -281,14 +281,26 @@ nav a { gap: .25em; min-height: 40px; }
   margin-left: -9px;
   border-radius: 50%;
 }
-.switch svg {
+.switch svg, .phase-cursor {
   --glow: color-mix(in srgb, #747983, #ffce71 calc(var(--sky) * 100%));
   --halo: color-mix(in srgb, #a5afbf99, #ffc45abf calc(var(--sky) * 100%));
   color: color-mix(in srgb, #f9fbff, #fff6d6 calc(var(--sky) * 100%));
   filter: drop-shadow(0 0 2px var(--glow)) drop-shadow(0 0 5px var(--halo));
-  transition: transform .35s;
 }
+.switch svg { transition: transform .35s; }
 .shadow { transform: translateX(calc(var(--time) * 20px)); }
+
+/* Follow the pointer only while the native cursor is changing shape. */
+.phase-cursor {
+  display: none;
+  position: fixed;
+  z-index: 1;
+  top: -16px;
+  left: -16px;
+  pointer-events: none;
+}
+.morphing-cursor .portrait { cursor: none; }
+.morphing-cursor .phase-cursor { display: block; }
 @media (hover: hover) {
   a:hover { color: var(--accent); }
   a:hover svg { transform: translate(2px,-2px); }

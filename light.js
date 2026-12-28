@@ -14,8 +14,33 @@ let light = 0
 let frame
 let showingNight
 
+// Share the switch's animated crescent between the two native cursor states.
+const portrait = document.querySelector('.portrait')
+const cursor = document.querySelector('.phase-cursor')
+let overPortrait = false
+
+function syncCursor() {
+  root.classList.toggle('morphing-cursor', overPortrait && light > 0 && light < 1 && !reduceMotion.matches)
+}
+function trackCursor(event) {
+  overPortrait = event.pointerType === 'mouse'
+  if (overPortrait) cursor.style.translate = `${event.clientX}px ${event.clientY}px`
+  syncCursor()
+}
+function leavePortrait() {
+  overPortrait = false
+  syncCursor()
+}
+portrait.addEventListener('pointerenter', trackCursor)
+portrait.addEventListener('pointerdown', trackCursor)
+portrait.addEventListener('pointermove', trackCursor)
+portrait.addEventListener('pointerleave', leavePortrait)
+portrait.addEventListener('pointercancel', leavePortrait)
+window.addEventListener('blur', leavePortrait)
+
 function render(t) {
   light = t
+  syncCursor()
   const afterDark = t >= 0.55
   const sky = smoothstep(0.17, 0.9, t)
   const dusk = smoothstep(0.02, 0.43, t) * (1 - smoothstep(0.44, 0.9, t))

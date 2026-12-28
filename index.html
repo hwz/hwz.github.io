@@ -20,7 +20,7 @@
     }
     document.documentElement.dataset.mode = brooklynMode(new Date())
   </script>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=phase">
   <noscript>
     <style>
       .switch { display: none; }
@@ -29,7 +29,7 @@
       .bio section[data-side="night"] { visibility: visible; opacity: 1; margin-top: 2em; }
     </style>
   </noscript>
-  <script src="light.js" defer></script>
+  <script src="light.js?v=phase" defer></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -54,7 +54,7 @@
             <rect width="32" height="32" fill="white"/>
             <circle class="shadow" cx="21" cy="11" r="11" fill="black"/>
           </mask>
-          <circle cx="16" cy="16" r="12" fill="currentColor" mask="url(#crescent)"/>
+          <circle id="phase" cx="16" cy="16" r="12" fill="currentColor" mask="url(#crescent)"/>
         </svg>
       </button>
       <a class="email" href="mailto:helen@hwz.io">helen@hwz.io</a>
@@ -85,5 +85,8 @@
       </div>
     </main>
   </div>
+  <svg class="phase-cursor" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+    <use href="#phase"/>
+  </svg>
 </body>
 </html>
