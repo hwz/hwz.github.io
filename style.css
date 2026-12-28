@@ -184,7 +184,7 @@ header { min-height: 44px; }
 
 main {
   align-self: center;
-  padding-block: min(6vw, 6svh) min(9vw, 10svh);
+  padding-block: min(6vw, 6svh);
   width: fit-content;
 }
 .hero-name {
@@ -252,7 +252,7 @@ h1 {
   display: grid;
   margin-top: clamp(30px, 5svh, 72px);
   font-size: clamp(18px, 1.5vw, 28px);
-  width: min(22em, 39vw);
+  width: min(25em, 42vw);
   line-height: 1.5;
   letter-spacing: -.026em;
 }
@@ -260,6 +260,8 @@ h1 {
   transform: translateY(calc((1 - var(--reveal)) * 14px));
 }
 .bio p { text-wrap: pretty; }
+.bio [data-side="day"] p { max-width: 22em; }
+.bio [data-side="night"] p { text-wrap: balance; }
 p a {
   font-weight: 550;
   text-decoration: underline;
@@ -310,7 +312,6 @@ nav a { gap: .25em; min-height: 40px; }
 @media (max-aspect-ratio: 5/4) {
   .art { --portrait-width: 77cqw; --crop-x: 40%; --crop-y: .5; }
   .portrait { mask-image: linear-gradient(90deg, transparent 14%, #0002 34%, #000 60%); }
-  .bio { width: 42vw; }
 }
 @media (max-width: 760px) and (max-aspect-ratio: 5/4), (max-aspect-ratio: 4/5), (max-width: 550px) {
   :root { --gutter: 6vw; }
@@ -351,13 +352,13 @@ nav a { gap: .25em; min-height: 40px; }
 }
 @media (max-height: 720px) and (max-aspect-ratio: 5/4) and (max-width: 760px), (max-height: 720px) and (max-width: 550px) {
   .art { --portrait-height: 49cqh; }
-  .bio { font-size: 16px; }
+  .bio { font-size: 16px; line-height: 1.4; }
   main { margin-top: 155px; padding-bottom: 5px; }
 }
 @media (max-height: 560px) and (min-width: 551px) and (min-aspect-ratio: 5/4) {
   :root { --gutter: 5vw; }
   .cover { padding-block: 10px; }
-  main { padding-block: 10px; }
+  main { padding-block: 8px; }
   .hero-name { font-size: min(12vw, 20svh); }
   .bio { margin-top: 20px; font-size: 15px; width: 43vw; line-height: 1.36; }
   nav { margin-top: 4px; font-size: 14px; gap: 14px; }
