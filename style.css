@@ -174,13 +174,6 @@ header, nav, nav a, .switch {
   align-items: center;
 }
 header { min-height: 44px; }
-.email {
-  margin-left: auto;
-  letter-spacing: -.02em;
-  color: #fffbef;
-  text-shadow: 0 1px 12px #21151180;
-  font-size: clamp(16px, 1.25vw, 22px);
-}
 
 main {
   align-self: center;
@@ -269,8 +262,9 @@ p a {
   text-underline-offset: .16em;
 }
 nav {
+  flex-wrap: wrap;
   margin-top: clamp(16px, 3.4svh, 45px);
-  gap: clamp(18px, 2.1vw, 44px);
+  column-gap: clamp(18px, 2.1vw, 44px);
   font-size: clamp(15px, 1.16vw, 21px);
   font-weight: 500;
   letter-spacing: -.01em;
@@ -320,7 +314,6 @@ nav a { gap: .25em; min-height: 40px; }
     padding-block: clamp(16px, 3svh, 36px);
   }
   .switch svg { width: 27px; height: 27px; }
-  .email { font-size: 15px; }
   .portrait {
     mask-image: linear-gradient(to top, transparent 1%, #0003 14%, #000 40%);
   }
@@ -348,7 +341,7 @@ nav a { gap: .25em; min-height: 40px; }
     width: min(100%, 25em);
     margin-top: clamp(23px, 3.9svh, 42px);
   }
-  nav { margin-top: 10px; gap: clamp(16px, 5vw, 32px); }
+  nav { margin-top: 10px; column-gap: clamp(16px, 5vw, 32px); }
 }
 @media (max-height: 720px) and (max-aspect-ratio: 5/4) and (max-width: 760px), (max-height: 720px) and (max-width: 550px) {
   .art { --portrait-height: 49cqh; }

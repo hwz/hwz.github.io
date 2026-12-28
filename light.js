@@ -53,7 +53,7 @@ function render(t) {
   root.style.setProperty('--reveal', afterDark ? smoothstep(0.55, 0.78, t) : 1 - smoothstep(0.32, 0.55, t))
   if (showingNight !== afterDark) {
     showingNight = afterDark
-    root.dataset.mode = afterDark ? 'night' : 'day'
+    applyMode(afterDark ? 'night' : 'day')
     for (const side of sides) {
       const hidden = side.dataset.side !== root.dataset.mode
       side.inert = hidden
