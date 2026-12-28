@@ -282,18 +282,16 @@ nav a { gap: .25em; min-height: 40px; }
   border-radius: 50%;
 }
 .switch svg {
-  --glow: color-mix(in srgb, #577bcd, #ffce71 calc(var(--sky) * 100%));
-  --halo: color-mix(in srgb, #76aaffcc, #ffc45abf calc(var(--sky) * 100%));
-  color: color-mix(in srgb, #eaf7ff, #fff6d6 calc(var(--sky) * 100%));
+  --glow: color-mix(in srgb, #747983, #ffce71 calc(var(--sky) * 100%));
+  --halo: color-mix(in srgb, #a5afbf99, #ffc45abf calc(var(--sky) * 100%));
+  color: color-mix(in srgb, #f9fbff, #fff6d6 calc(var(--sky) * 100%));
   filter: drop-shadow(0 0 2px var(--glow)) drop-shadow(0 0 5px var(--halo));
   transition: transform .35s;
 }
 .shadow { transform: translateX(calc(var(--time) * 20px)); }
-.disc, .rays { transform-origin: center; }
-.disc { transform: scale(calc(1 - var(--time) * .4)); }
-.rays {
-  opacity: var(--sky);
-  transform: rotate(calc(var(--time) * 90deg));
+.disc {
+  transform-origin: center;
+  transform: scale(calc(1 - var(--time) * .4));
 }
 @media (hover: hover) {
   a:hover { color: var(--accent); }

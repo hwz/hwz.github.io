@@ -1,4 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-  <path d="M15 5A11 11 0 1 0 27 17A10 10 0 0 1 15 5Z" fill="#eaf7ff"
-    style="filter: drop-shadow(0 0 1.6px #577bcd) drop-shadow(0 0 3px #76aaffcc)"/>
+  <mask id="crescent">
+    <rect width="32" height="32" fill="white"/>
+    <circle cx="21" cy="11" r="11" fill="black"/>
+  </mask>
+  <g style="filter: drop-shadow(0 0 1.6px #747983) drop-shadow(0 0 3px #a5afbf99)">
+    <circle cx="16" cy="16" r="12" fill="#f9fbff" mask="url(#crescent)"/>
+  </g>
 </svg>
