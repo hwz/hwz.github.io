@@ -1,6 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-  <circle cx="16" cy="16" r="15" fill="#fffbef" stroke="#171112"/>
-  <g color="#d65319">
+  <g color="#fff6d6" style="filter: drop-shadow(0 0 1.4px #ffce71) drop-shadow(0 0 3px #ffc45abf)">
     <circle cx="16" cy="16" r="5" fill="currentColor"/>
     <path d="M16 4v4m0 16v4M4 16h4m16 0h4M7.5 7.5l2.8 2.8m11.4 11.4 2.8 2.8M7.5 24.5l2.8-2.8m11.4-11.4 2.8-2.8"
       fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>

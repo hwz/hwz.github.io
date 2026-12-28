@@ -280,9 +280,14 @@ nav a { gap: .25em; min-height: 40px; }
   height: 44px;
   margin-left: -9px;
   border-radius: 50%;
-  color: var(--accent);
 }
-.switch svg { transition: transform .35s; }
+.switch svg {
+  --glow: color-mix(in srgb, #577bcd, #ffce71 calc(var(--sky) * 100%));
+  --halo: color-mix(in srgb, #76aaffcc, #ffc45abf calc(var(--sky) * 100%));
+  color: color-mix(in srgb, #eaf7ff, #fff6d6 calc(var(--sky) * 100%));
+  filter: drop-shadow(0 0 2px var(--glow)) drop-shadow(0 0 5px var(--halo));
+  transition: transform .35s;
+}
 .shadow { transform: translateX(calc(var(--time) * 20px)); }
 .disc, .rays { transform-origin: center; }
 .disc { transform: scale(calc(1 - var(--time) * .4)); }
@@ -307,7 +312,6 @@ nav a { gap: .25em; min-height: 40px; }
     grid-template-rows: auto 1fr auto;
     padding-block: clamp(16px, 3svh, 36px);
   }
-  [data-mode="day"] .switch { color: #fffaf0; }
   .switch svg { width: 27px; height: 27px; }
   .email { font-size: 15px; }
   .portrait {
