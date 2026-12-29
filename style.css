@@ -287,11 +287,13 @@ nav {
 }
 nav a { min-height: 40px; }
 .modes {
+  --hover-fade: .7s cubic-bezier(.33, 0, .4, 1);
   /* The labels stay in place, so blend their ink over the entire morph. */
   --quiet: .61;
   --dusk-shadow: 0 0 1.5px rgb(28 10 7 / var(--dusk));
   --mode-ink: color-mix(in srgb, var(--day-ink), var(--night-ink) calc(var(--sky) * 100%));
-  color: color-mix(in srgb, var(--mode-ink), #ffad77 calc(var(--dusk) * 28%));
+  --label: color-mix(in srgb, var(--mode-ink), #ffad77 calc(var(--dusk) * 28%));
+  color: var(--label);
   text-shadow: var(--dusk-shadow);
   font-size: clamp(17px, 1.3vw, 22px);
   font-weight: 480;
@@ -304,14 +306,32 @@ nav a { min-height: 40px; }
   padding-inline: .62em;
   letter-spacing: inherit;
   opacity: calc(var(--quiet) + (1 - var(--quiet)) * var(--lit));
-  transition: opacity .16s;
+  --hint-ink: #b43223;
+  --glow-ink: #fc6950;
+  --intensity: calc(var(--shine) * (1 - var(--lit)) * (1 - var(--lit)));
+  color: color-mix(in srgb, var(--label), var(--hint-ink) calc(var(--intensity) * 100%));
+  transition: opacity var(--label-fade, .22s), --shine var(--hover-fade);
   text-shadow: var(--dusk-shadow),
+    0 0 .62em color-mix(in srgb, transparent, var(--glow-ink) calc(var(--intensity) * 65%)),
     .02em 0 color-mix(in srgb, transparent, currentColor calc(var(--lit) * 100%)),
     0 0 .72em rgb(255 143 94 / calc(var(--lit) * var(--time) * .7));
 }
 .mode[aria-controls="day"] {
   --lit: calc(1 - var(--time));
+  --hint-ink: #fffdfa;
+  --glow-ink: #ffffed;
   margin-inline-start: .24em;
+}
+@property --shine {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+[data-peek="day"] .mode[aria-controls="day"],
+[data-peek="night"] .mode[aria-controls="night"] {
+  --shine: 1;
+  --quiet: 1;
+  --label-fade: .42s;
 }
 .mode[aria-pressed="true"] { cursor: default; }
 .mode:focus-visible {
@@ -337,7 +357,6 @@ nav a { min-height: 40px; }
   --sun-fill: #fffefd;
   --sun-glow: #c8c5be;
   --sun-halo: #dbd9d2aa;
-  transition: transform .35s;
 }
 .switch svg, .phase-cursor {
   --sun-phase: calc(1 - var(--time));
@@ -348,6 +367,21 @@ nav a { min-height: 40px; }
   filter: drop-shadow(0 0 2px var(--glow)) drop-shadow(0 0 5px var(--halo));
 }
 .shadow { transform: translateX(calc(var(--sun-phase) * 20px)); }
+
+/* At rest, follow the page. On hover, preview the destination in the icon only. */
+@property --preview {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+.switch svg {
+  --preview: 0;
+  --sun-phase: clamp(var(--preview), 1 - var(--time), 1 + var(--preview));
+  --warmth: clamp(var(--preview), 1 - var(--sky), 1 + var(--preview));
+  transition: --preview var(--hover-fade);
+}
+[data-peek="night"] .switch svg { --preview: -1; }
+[data-peek="day"] .switch svg { --preview: 1; }
 
 /* Follow the pointer only while the native cursor is changing shape. */
 .phase-cursor {
@@ -366,8 +400,6 @@ nav a { min-height: 40px; }
 .morphing-cursor .phase-cursor { display: block; }
 @media (hover: hover) {
   a:hover { color: var(--accent); }
-  .mode:hover { --quiet: .82; }
-  .switch:hover svg { transform: rotate(-12deg) scale(1.1); }
 }
 
 @media (max-aspect-ratio: 5/4) {
@@ -380,7 +412,8 @@ nav a { min-height: 40px; }
     grid-template-rows: auto 1fr auto;
     padding-block: clamp(16px, 3svh, 36px);
   }
-  .modes { color: #fff8ed; --quiet: .67; }
+  .modes { --label: #fff8ed; --quiet: .67; }
+  .mode[aria-controls="night"] { --hint-ink: #ffd4c0; }
   .portrait {
     mask-image: linear-gradient(to top, transparent 1%, #0003 14%, #000 40%);
   }

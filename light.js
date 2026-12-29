@@ -41,6 +41,7 @@ window.addEventListener('blur', leavePortrait)
 
 function render(t) {
   light = t
+  if (t === destination) delete modes.dataset.peek
   syncCursor()
   const afterDark = t >= 0.55
   const sky = smoothstep(0.17, 0.9, t)
@@ -66,9 +67,9 @@ function render(t) {
 let destination
 let scheduleTimer
 function setMode(target, animate = true) {
+  if (modes.dataset.peek && modes.dataset.peek !== (target ? 'night' : 'day')) delete modes.dataset.peek
   destination = target
   toggle.setAttribute('aria-checked', target === 1)
-  toggle.title = target ? 'Switch to day' : 'Switch to night'
   for (const choice of choices) {
     choice.setAttribute('aria-pressed', choice.getAttribute('aria-controls') === (target ? 'night' : 'day'))
   }
@@ -95,6 +96,24 @@ function chooseMode(target) {
   if (target === destination) return
   clearTimeout(scheduleTimer)
   setMode(target)
+}
+
+// Hold the preview during a click until the page catches up with the icon.
+const modes = document.querySelector('.modes')
+let previewSource
+for (const control of [toggle, ...choices]) {
+  function peek() {
+    if (light !== destination || control.getAttribute('aria-pressed') === 'true') return
+    previewSource = control
+    modes.dataset.peek = destination ? 'day' : 'night'
+  }
+  function clearPeek() {
+    if (previewSource === control && light === destination) delete modes.dataset.peek
+  }
+  control.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') peek() })
+  control.addEventListener('pointerleave', clearPeek)
+  control.addEventListener('focus', () => { if (control.matches(':focus-visible')) peek() })
+  control.addEventListener('blur', clearPeek)
 }
 
 toggle.addEventListener('click', () => chooseMode(1 - destination))
