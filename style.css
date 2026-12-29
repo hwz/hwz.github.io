@@ -200,18 +200,33 @@ main {
   font-size: clamp(96px, min(12.7vw, 20svh), 276px);
 }
 .background-name {
+  --offset: .44em;
   position: absolute;
   z-index: -1;
   top: 46%;
-  right: -.44em;
+  right: calc(-1 * var(--offset));
   transform: translateY(-50%);
   font: 500 1.3em/1 "Noto Serif SC", serif;
   letter-spacing: -.06em;
   white-space: nowrap;
-  color: var(--accent);
-  opacity: calc((.13 + var(--ink) * .06) * (1 - var(--dusk) * .7));
+  color: color-mix(in srgb, var(--accent) calc(13% + var(--ink) * 6%), transparent);
+  opacity: calc(1 - var(--dusk) * .7);
   pointer-events: none;
   user-select: none;
+}
+/* Warm just the strokes behind the two rows of tubing. */
+@supports (background-clip: text) {
+  .background-name {
+    --reflection: rgb(255 139 91 / calc(.48 * var(--name-mix)));
+    background-image:
+      radial-gradient(ellipse .63em .53em at calc(100% - var(--offset) - .96em) 24%,
+        var(--reflection) 10%, transparent),
+      radial-gradient(ellipse .64em .63em at calc(100% - var(--offset) - .12em) 29%,
+        var(--reflection) 12%, transparent),
+      radial-gradient(ellipse .6em .58em at calc(100% - var(--offset) - 1.29em) 79%,
+        var(--reflection) 9%, transparent);
+    background-clip: text;
+  }
 }
 h1 {
   position: relative;
@@ -243,8 +258,9 @@ h1 {
   text-shadow:
     0 0 .026em var(--tube-light),
     0 0 .07em var(--tube-color),
-    0 0 .16em color-mix(in srgb, var(--tube-color), transparent 40%),
-    0 0 .32em color-mix(in srgb, var(--tube-color), transparent 70%);
+    0 0 .14em #ff6444c4,
+    0 0 .26em #ff4d2b8c,
+    0 0 .48em #ff46275c;
 }
 [data-side] {
   grid-area: 1 / 1;
@@ -286,6 +302,9 @@ nav {
 nav a { min-height: 40px; }
 .modes {
   --hover-fade: .7s cubic-bezier(.33, 0, .4, 1);
+  --moon-fill: #f9fbff;
+  --moon-glow: #747983;
+  --moon-halo: #a5afbf;
   /* The labels stay in place, so blend their ink over the entire morph. */
   --quiet: .61;
   --dusk-shadow: 0 0 1.5px rgb(28 10 7 / var(--dusk));
@@ -304,19 +323,26 @@ nav a { min-height: 40px; }
   padding-inline: .62em;
   letter-spacing: inherit;
   opacity: calc(var(--quiet) + (1 - var(--quiet)) * var(--lit));
-  --hint-ink: #b43223;
-  --glow-ink: #fc6950;
   --intensity: calc(var(--shine) * (1 - var(--lit)) * (1 - var(--lit)));
   color: color-mix(in srgb, var(--label), var(--hint-ink) calc(var(--intensity) * 100%));
   transition: opacity var(--label-fade, .22s), --shine var(--hover-fade);
-  text-shadow: var(--dusk-shadow),
-    0 0 .62em color-mix(in srgb, transparent, var(--glow-ink) calc(var(--intensity) * 65%)),
+  text-shadow: var(--dusk-shadow), var(--hover-shadow),
     .02em 0 color-mix(in srgb, transparent, currentColor calc(var(--lit) * 100%)),
     0 0 .72em rgb(255 143 94 / calc(var(--lit) * var(--time) * .7));
+}
+.mode[aria-controls="night"] {
+  --hover-fade: .4s cubic-bezier(.33, .08, .48, 1);
+  --label-fade: var(--hover-fade);
+  --hint-ink: var(--moon-fill);
+  --hover-shadow:
+    0 .025em .13em rgb(30 41 62 / var(--intensity)),
+    0 .06em .28em rgb(43 57 81 / calc(var(--intensity) * .88)),
+    0 .1em .62em color-mix(in srgb, transparent, var(--moon-glow) calc(var(--intensity) * 80%));
 }
 .mode[aria-controls="day"] {
   --lit: calc(1 - var(--time));
   --hint-ink: #ff9080;
+  --hover-shadow: 0 0 .62em rgb(252 105 80 / calc(var(--intensity) * .65));
   margin-inline-start: .24em;
 }
 @property --shine {
@@ -328,8 +354,8 @@ nav a { min-height: 40px; }
 [data-peek="night"] .mode[aria-controls="night"] {
   --shine: 1;
   --quiet: 1;
-  --label-fade: .42s;
 }
+[data-peek="day"] .mode[aria-controls="day"] { --label-fade: .42s; }
 .mode[aria-pressed="true"] { cursor: default; }
 .mode:focus-visible {
   opacity: 1;
@@ -351,16 +377,12 @@ nav a { min-height: 40px; }
   border-radius: 50%;
 }
 .switch svg {
-  --sun-fill: #fffefd;
-  --sun-glow: #c8c5be;
-  --sun-halo: #dbd9d2aa;
-}
-.switch svg {
-  --sun-phase: calc(1 - var(--time));
-  --warmth: calc(1 - var(--sky));
-  --glow: color-mix(in srgb, var(--moon-glow, #747983), var(--sun-glow, #f3d9bf) calc(var(--warmth) * 100%));
-  --halo: color-mix(in srgb, var(--moon-halo, #a5afbf99), var(--sun-halo, #efccacaa) calc(var(--warmth) * 100%));
-  color: color-mix(in srgb, var(--moon-fill, #f9fbff), var(--sun-fill, #fffcf6) calc(var(--warmth) * 100%));
+  --sun-fill: #fff7f3;
+  --sun-glow: #d5ae9fc7;
+  --sun-halo: #edac954d;
+  --glow: color-mix(in srgb, var(--moon-glow), var(--sun-glow) calc(var(--warmth) * 100%));
+  --halo: color-mix(in srgb, color-mix(in srgb, var(--moon-halo) 60%, transparent), var(--sun-halo) calc(var(--warmth) * 100%));
+  color: color-mix(in srgb, var(--moon-fill), var(--sun-fill) calc(var(--warmth) * 100%));
   filter: drop-shadow(0 0 2px var(--glow)) drop-shadow(0 0 5px var(--halo));
 }
 .shadow { transform: translateX(calc(var(--sun-phase) * 20px)); }
@@ -395,7 +417,6 @@ nav a { min-height: 40px; }
     padding-block: clamp(16px, 3svh, 36px);
   }
   .modes { --label: #fff8ed; --quiet: .67; }
-  .mode[aria-controls="night"] { --hint-ink: #ffd4c0; }
   .portrait {
     mask-image: linear-gradient(to top, transparent 1%, #0003 14%, #000 40%);
   }
@@ -419,7 +440,7 @@ nav a { min-height: 40px; }
     padding: 0 0 5svh;
   }
   .hero-name { font-size: clamp(68px, min(24vw, 12svh), 160px); }
-  .background-name { right: -.12em; }
+  .background-name { --offset: .12em; }
   .bio {
     font-size: clamp(17px, 3.8vw, 22px);
     width: min(100%, 25em);

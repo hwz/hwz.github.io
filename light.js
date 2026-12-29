@@ -19,7 +19,7 @@ const portrait = document.querySelector('.portrait')
 
 function render(t) {
   light = t
-  if (t === destination) delete modes.dataset.peek
+  syncPeek()
   const afterDark = t >= 0.55
   const sky = smoothstep(0.17, 0.9, t)
   const dusk = smoothstep(0.02, 0.43, t) * (1 - smoothstep(0.44, 0.9, t))
@@ -71,26 +71,48 @@ function setMode(target, animate = true) {
 
 function chooseMode(target) {
   if (target === destination) return
+  // A click consumes the current preview, especially on the two-way icon.
+  pointerTarget = focusTarget = null
   clearTimeout(scheduleTimer)
   setMode(target)
 }
 
-// Hold the preview during a click until the page catches up with the icon.
 const modes = document.querySelector('.modes')
-let previewSource
+let pointerTarget, focusTarget
+function syncPeek() {
+  const next = destination ? 'day' : 'night'
+  const requested = pointerTarget === next || focusTarget === next
+  // Keep the clicked icon in place during the crossfade. Recheck any new
+  // hover as the colors settle, even if the pointer has stopped moving.
+  if (Math.abs(light - destination) > .1) return
+  if (requested) {
+    if (modes.dataset.peek !== next) modes.dataset.peek = next
+  } else if (modes.dataset.peek && (light === destination || modes.dataset.peek === next)) {
+    delete modes.dataset.peek
+  }
+}
 for (const control of [toggle, ...choices]) {
-  function peek() {
-    if (light !== destination || control.getAttribute('aria-pressed') === 'true') return
-    previewSource = control
-    modes.dataset.peek = destination ? 'day' : 'night'
+  function previewTarget() {
+    return control.getAttribute('aria-controls') || (destination ? 'day' : 'night')
   }
-  function clearPeek() {
-    if (previewSource === control && light === destination) delete modes.dataset.peek
-  }
-  control.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') peek() })
-  control.addEventListener('pointerleave', clearPeek)
-  control.addEventListener('focus', () => { if (control.matches(':focus-visible')) peek() })
-  control.addEventListener('blur', clearPeek)
+  control.addEventListener('pointerenter', e => {
+    if (e.pointerType !== 'mouse') return
+    pointerTarget = previewTarget()
+    syncPeek()
+  })
+  control.addEventListener('pointerleave', () => {
+    pointerTarget = null
+    syncPeek()
+  })
+  control.addEventListener('focus', () => {
+    if (!control.matches(':focus-visible')) return
+    focusTarget = previewTarget()
+    syncPeek()
+  })
+  control.addEventListener('blur', () => {
+    focusTarget = null
+    syncPeek()
+  })
 }
 
 toggle.addEventListener('click', () => chooseMode(1 - destination))
