@@ -1,5 +1,6 @@
 const root = document.documentElement
 const toggle = document.querySelector('.switch')
+const choices = document.querySelectorAll('.mode')
 const sides = document.querySelectorAll('[data-side]')
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
 
@@ -68,6 +69,9 @@ function setMode(target, animate = true) {
   destination = target
   toggle.setAttribute('aria-checked', target === 1)
   toggle.title = target ? 'Switch to day' : 'Switch to night'
+  for (const choice of choices) {
+    choice.setAttribute('aria-pressed', choice.getAttribute('aria-controls') === (target ? 'night' : 'day'))
+  }
 
   cancelAnimationFrame(frame)
   if (!animate || reduceMotion.matches || target === light) {
@@ -87,12 +91,17 @@ function setMode(target, animate = true) {
   frame = requestAnimationFrame(tick)
 }
 
-function switchMode() {
+function chooseMode(target) {
+  if (target === destination) return
   clearTimeout(scheduleTimer)
-  setMode(1 - destination)
+  setMode(target)
 }
 
-toggle.addEventListener('click', switchMode)
+toggle.addEventListener('click', () => chooseMode(1 - destination))
+for (const choice of choices) {
+  const target = choice.getAttribute('aria-controls') === 'night' ? 1 : 0
+  choice.addEventListener('click', () => chooseMode(target))
+}
 
 function updateScheduledMode() {
   const now = new Date()

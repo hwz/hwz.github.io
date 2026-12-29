@@ -25,39 +25,45 @@
     }
     applyMode(brooklynMode(new Date()))
   </script>
-  <link rel="stylesheet" href="style.css?v=warm-white">
+  <link rel="stylesheet" href="style.css?v=phase">
   <noscript>
     <style>
-      .switch { display: none; }
+      .modes { display: none; }
       .portrait { pointer-events: none; }
       .bio { display: block; }
       .bio section[data-side="night"] { visibility: visible; opacity: 1; margin-top: 2em; }
     </style>
   </noscript>
-  <script src="light.js?v=icons" defer></script>
+  <script src="light.js?v=horizon" defer></script>
   <script src="reflection.js?v=soft-return" defer></script>
 </head>
 <body>
   <div class="cover">
     <div class="art" aria-hidden="true">
-      <label class="portrait" for="mode">
+      <div class="portrait">
         <img class="day-photo" src="photo.jpeg" alt="" fetchpriority="high">
         <img class="night-photo" src="photo.jpeg" alt="">
-      </label>
+      </div>
       <div class="afterglow"></div>
       <div class="horizon"><div class="sun"></div></div>
       <div class="grain"></div>
     </div>
     <header>
-      <button class="switch" type="button" role="switch" id="mode" aria-checked="false" aria-label="Night mode" title="Switch to night">
-        <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
-          <mask id="crescent">
-            <rect width="32" height="32" fill="white"/>
-            <circle class="shadow" cx="21" cy="11" r="11" fill="black"/>
-          </mask>
-          <circle cx="16" cy="16" r="12" fill="currentColor" mask="url(#crescent)"/>
-        </svg>
-      </button>
+      <div class="modes" role="group" aria-label="Profile view">
+        <button class="switch" type="button" role="switch" aria-checked="false" aria-label="Night mode" title="Switch to night">
+          <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+            <mask id="crescent">
+              <rect width="32" height="32" fill="white"/>
+              <circle class="shadow" cx="21" cy="11" r="11" fill="black"/>
+            </mask>
+            <circle cx="16" cy="16" r="12" fill="currentColor" mask="url(#crescent)"/>
+          </svg>
+        </button>
+        <span aria-hidden="true">by</span>
+        <button type="button" class="mode" aria-controls="day" aria-pressed="true">day</button>
+        <span class="slash" aria-hidden="true"></span>
+        <button type="button" class="mode" aria-controls="night" aria-pressed="false">night</button>
+      </div>
     </header>
     <main>
       <div class="hero-name">
@@ -68,7 +74,7 @@
         </h1>
       </div>
       <div class="bio" aria-live="polite">
-        <section data-side="day" aria-label="Work">
+        <section id="day" data-side="day" aria-label="Work">
           <p>I love making tools for makers.<br>Currently working on product at <a href="https://linear.app/"><strong>Linear</strong></a>. Previously at <a href="https://www.descript.com/"><strong>Descript</strong></a>, <a href="https://www.airtable.com/"><strong>Airtable</strong></a>, and <a href="https://slack.com/"><strong>Slack</strong></a>.</p>
           <nav aria-label="Elsewhere">
             <a href="https://x.com/hwz">Twitter</a>
@@ -76,7 +82,7 @@
             <a href="mailto:helen@hwz.io">Email</a>
           </nav>
         </section>
-        <section data-side="night" aria-label="After hours">
+        <section id="night" data-side="night" aria-label="After hours">
           <p>Outside of tech, I'm an on-and-off metalsmith. I also love film, public transit, and <a href="https://letterboxd.com/hwz/list/on-the-train/"><strong>films about public transit</strong></a>.</p>
           <nav aria-label="After hours">
             <a href="https://www.instagram.com/weiward.jewelry/">Jewelry</a>
