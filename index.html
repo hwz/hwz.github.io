@@ -25,7 +25,7 @@
     }
     applyMode(brooklynMode(new Date()))
   </script>
-  <link rel="stylesheet" href="style.css?v=portrait-light">
+  <link rel="stylesheet" href="style.css?v=cursor-phase">
   <noscript>
     <style>
       .switch { display: none; }
@@ -55,7 +55,7 @@
             <rect width="32" height="32" fill="white"/>
             <circle class="shadow" cx="21" cy="11" r="11" fill="black"/>
           </mask>
-          <circle id="phase" cx="16" cy="16" r="12" fill="currentColor" mask="url(#crescent)"/>
+          <circle cx="16" cy="16" r="12" fill="currentColor" mask="url(#crescent)"/>
         </svg>
       </button>
     </header>
@@ -88,7 +88,11 @@
     </main>
   </div>
   <svg class="phase-cursor" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
-    <use href="#phase"/>
+    <mask id="cursor-crescent">
+      <rect width="32" height="32" fill="white"/>
+      <circle class="shadow" cx="21" cy="11" r="11" fill="black"/>
+    </mask>
+    <circle cx="16" cy="16" r="12" fill="currentColor" mask="url(#cursor-crescent)"/>
   </svg>
 </body>
 </html>

@@ -14,7 +14,7 @@ let light = 0
 let frame
 let showingNight
 
-// Share the switch's animated crescent between the two native cursor states.
+// Track the pointer while the cursor morphs between its two native icons.
 const portrait = document.querySelector('.portrait')
 const cursor = document.querySelector('.phase-cursor')
 let overPortrait = false
