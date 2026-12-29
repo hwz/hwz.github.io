@@ -43,7 +43,8 @@
   // At the right edge the key is already in the photograph. Use it as
   // the last sample, including the photographed cheek, hand and cup shadows.
   function lightLevel(x) {
-    return 1 - smoothstep(0.695, 0.988, x)
+    // Keep the photographed shadows even at the strongest fill.
+    return 0.78 * (1 - smoothstep(0.695, 0.988, x))
   }
 
   // Use one moving source. The ends of the portrait see it at different
@@ -243,24 +244,30 @@
     }
     return (source) => paint(source)
   }
-  // An ellipse on the table is roughly 14% as tall as it is wide. Project
-  // the cylinder onto that plane and clip it at the actual back edge.
+  // The cup and sleeve share one foreshortened table plane. Its far edge
+  // slopes 1.5px per 100px across the exposure. The cup base gives its tilt.
   function cupLight() {
-    const area = patch(220, 1118, 272, 105)
+    const area = patch(160, 1118, 435, 136)
     const { left, top, w, h, source, pixels, field } = area
     const ceramic = field(),
       wood = field(),
-      fill = field()
+      lit = field()
     const nx = field(),
       nz = field(),
       x = field(),
       z = field(),
       active = []
+    // Where the sleeve rests on the wood. Never displace its contact edge.
+    function hem(u) {
+      if (u <= 509) return 1212
+      const t = Math.min(1, (u - 509) / 80)
+      return 1212 + 14 * (1 - (1 - t) ** 2.7)
+    }
     for (let j = 0; j < h; j++)
       for (let i = 0; i < w; i++) {
         const k = j * w + i,
-          u = i + left,
-          v = j + top
+          u = i + left + 0.5,
+          v = j + top + 0.5
         x[k] = u - 355
         z[k] = (v - 1193 - 0.015 * x[k]) / 0.14
         nx[k] = Math.max(-1, Math.min(1, x[k] / 27.5))
@@ -270,39 +277,77 @@
         ceramic[k] =
           (1 - smoothstep(0.91, 1.04, Math.abs(x[k]) / 27.5)) *
           windowed(rim - 2, rim + 2, foot - 1, foot + 2, v)
-        const edge = 1182 + 0.015 * (u - 178)
+        const far = 1182 + 0.015 * (u - 178)
+        const front = 1244 - 0.00095 * Math.max(0, u - 455) ** 2
+        const visible = windowed(far - 0.7, far + 2.3, front - 7, front, v)
+        const contact = Math.hypot(
+          Math.max(0, 508 + 0.015 * (v - 1197) ** 2 - u),
+          Math.max(0, v - hem(u)) / 0.27
+        )
+        const bottom = Math.hypot(x[k], z[k])
         wood[k] =
-          windowed(edge - 1, edge + 2, 1197, 1211, v) *
-          (1 - ceramic[k]) *
-          (1 - smoothstep(88, 130, Math.abs(x[k])))
-        fill[k] = 0.16 * (1 - smoothstep(65, 171, source[4 * k]))
+          visible *
+          windowed(166, 216, 555, 586, u) *
+          smoothstep(1.7, 23, contact) *
+          smoothstep(26, 35, bottom) *
+          (1 - ceramic[k])
+        // Under the right key, the shaded wood is cooler. Estimate how much
+        // direct light is already present from the red/green separation.
+        const red = source[4 * k],
+          green = source[4 * k + 1]
+        const scale = 99 + 0.092 * (u - 390) + 0.24 * (v - 1200)
+        lit[k] = clamp((red - 0.83 * green - 18) / scale)
         if (ceramic[k] + wood[k] > 0.001) active.push(k)
       }
-    return ({ px, py, amount, tint, ink }) => {
+    // Project a rounded occluder away from the light on the table plane.
+    // The contact stays sharp while the penumbra widens with distance.
+    function cast(x, z, dx, dz, inv, radius, spread) {
+      const t = clamp((x * dx + z * dz) * inv)
+      const u = x - t * dx,
+        v = z - t * dz
+      const soft = 4 + spread * t
+      return 1 - smoothstep(radius - soft, radius + soft, Math.sqrt(u * u + v * v))
+    }
+    return ({ px, py, amount, tint, ink, warm }) => {
       const dir = (px - 355) / 157,
         lz = 1 / Math.hypot(1, dir),
         lx = dir * lz
       const half = Math.hypot(lx, 1 + lz)
-      const length = 76 - 39 * smoothstep(35, 675, 1165 - py)
+      // On the table the source is always above the surface. Raising it
+      // shortens both shadows, moving between the objects parts them.
+      const altitude = 128 + Math.max(-46, (1180 - py) * 0.31)
+      const cupX = ((355 - px) * 61) / altitude,
+        cupZ = (-157 * 61) / altitude
+      const armX = ((557 - px) * 154) / altitude,
+        armZ = (-184 * 154) / altitude
+      const sideLight = smoothstep(550, 696, px)
+      const cupInv = 1 / (cupX * cupX + cupZ * cupZ)
+      const armInv = 1 / (armX * armX + armZ * armZ)
+      const lightWood = rgb(216 + 12 * warm, 217 - 132 * warm, 218 - 194 * warm)
+      const shadeWood = rgb(46 - 18 * warm, 48 - 20 * warm, 50 - 31 * warm)
       for (let a = 0; a < active.length; a++) {
         const k = active[a]
         const diffuse = nx[k] * lx + nz[k] * lz
         const shine = smoothstep(0.96, 1, (diffuse + nz[k]) / half)
         let value = ceramic[k] * (0.265 * (diffuse - 0.36 * nx[k] - 0.57 * nz[k]) + 0.11 * shine)
         if (wood[k] > 0) {
-          const t = clamp(-(x[k] * lx + z[k] * lz) / length)
-          const dx = x[k] + t * lx * length,
-            dz = z[k] + t * lz * length
-          const softness = 7 + 14 * t
-          const cast = 1 - smoothstep(27 - softness, 27 + softness, Math.sqrt(dx * dx + dz * dz))
-          value += wood[k] * (fill[k] * (1 - cast) - (0.4 - 0.17 * t) * cast)
+          const cup = cast(x[k], z[k], cupX, cupZ, cupInv, 27.5, 14)
+          // The upper arm continues behind the elbow, through the back
+          // edge of the table. The far side stays shaded behind the sleeve.
+          const elbowX = x[k] - 202,
+            elbowZ = z[k] - 133
+          const back = armX < -1 ? armZ * clamp(elbowX / armX) : 0
+          const arm = cast(elbowX, mix(elbowZ, Math.max(back, elbowZ), sideLight), armX, armZ, armInv, 48, 39)
+          const visible = 1 - Math.max(cup, arm)
+          const delta = visible - lit[k]
+          value += (wood[k] * 0.68 * delta) / (delta > 0 ? 1.46 - lit[k] : 0.27 + lit[k])
         }
-        pixels[k] = (value < 0 ? ink : tint) | (((amount * Math.abs(value)) | 0) << 24)
+        const color = ceramic[k] > 0.5 ? (value < 0 ? ink : tint) : value < 0 ? shadeWood : lightWood
+        pixels[k] = color | (((amount * Math.abs(value)) | 0) << 24)
       }
       area.draw()
     }
   }
-
   function prepare() {
     pass.width = photo.naturalWidth
     pass.height = photo.naturalHeight
@@ -313,9 +358,22 @@
   }
   // Work back through object-fit:cover so the same point on the face
   // responds under any crop, including narrow viewports.
-  let sourceX, sourceY, spanX, spanY
+  const copy = document.querySelector('main')
+  let sourceX, sourceY, spanX, spanY, textEdge
+
+  // Use the rendered text boundary, which can overlap the left side of
+  // the photo. Soften the light before the pointer actually crosses it.
+  function edgeLevel(x, y) {
+    const { width, height, right, top, bottom } = textEdge
+    const dx = Math.max(0, x * width - right)
+    const dy = Math.max(0, top - y * height, y * height - bottom)
+    const distance = Math.min(x * width, Math.hypot(dx, dy))
+    return 0.38 + 0.62 * smoothstep(0, Math.min(112, width * 0.12), distance)
+  }
   function measure() {
-    const { width, height } = portrait.getBoundingClientRect()
+    const { width, height, left, top } = portrait.getBoundingClientRect()
+    const text = copy.getBoundingClientRect()
+    textEdge = { width, height, right: text.right - left, top: text.top - top, bottom: text.bottom - top }
     const style = getComputedStyle(photo)
     const scale = Math.max(width / photo.naturalWidth, height / photo.naturalHeight)
     spanX = width / scale
@@ -337,7 +395,7 @@
       px: sourceX + x * spanX,
       py: sourceY + y * spanY,
       warm,
-      amount: 255 * (1 - 0.94 * dusk) * lightLevel(x),
+      amount: 255 * (1 - 0.94 * dusk) * lightLevel(x) * edgeLevel(x, y),
       tint: rgb(222 + 33 * warm, 236 - 99 * warm, 245 - 182 * warm),
       ink: rgb(14, 22 - 15 * warm, 31 - 23 * warm)
     }
@@ -356,14 +414,14 @@
 
   function animate(t) {
     frame = 0
-    if (!inside || reduceMotion.matches) return
+    if (!ready || reduceMotion.matches) return
     const factor = 1 - Math.exp(-Math.min(Math.max(t - stamp, 1), 60) / 95)
     stamp = t
     x += (targetX - x) * factor
     y += (targetY - y) * factor
     renderLight(x, y)
     prevMode = light
-    if (Math.abs(x - targetX) + Math.abs(y - targetY) > 0.0015 || (light > 0 && light < 1))
+    if (Math.abs(x - targetX) + Math.abs(y - targetY) > 0.0015 || (inside && light > 0 && light < 1))
       frame = requestAnimationFrame(animate)
   }
   function start() {
@@ -377,17 +435,24 @@
     targetX = (e.clientX - b.left) / b.width
     targetY = (e.clientY - b.top) / b.height
     if (!inside) {
-      x = targetX
-      y = targetY
+      // Reverse an unfinished fade from the last light direction.
+      if (!ready || Number(getComputedStyle(pass).opacity) < 0.005) {
+        x = targetX
+        y = targetY
+      }
+      stamp = performance.now()
     }
     inside = true
     start()
   }
-  function leave() {
+  function leave(event) {
     inside = false
     pass.classList.remove('present')
-    cancelAnimationFrame(frame)
-    frame = 0
+    // Let the last bit of pointer travel settle during the fade.
+    if (event.type !== 'pointerleave') {
+      cancelAnimationFrame(frame)
+      frame = 0
+    }
   }
 
   // Skip the lighting map on touch-only devices and for reduced motion.
@@ -405,13 +470,18 @@
       console.warn('Portrait lighting unavailable', error)
       return
     }
-    new ResizeObserver(() => {
+    const resize = new ResizeObserver(() => {
       measure()
       if (inside) start()
-    }).observe(portrait)
+    })
+    resize.observe(portrait)
+    resize.observe(copy)
     // Stay in sync during day/night transitions with a stationary pointer.
     const observer = new MutationObserver(() => {
-      if (inside && light !== prevMode) start()
+      if (light === prevMode || frame || reduceMotion.matches) return
+      if (inside) start()
+      // Keep the color in sync if the switch is clicked during a fade.
+      else if (pass.getAnimations?.().length) frame = requestAnimationFrame(animate)
     })
     observer.observe(root, { attributes: true, attributeFilter: ['style'] })
   }

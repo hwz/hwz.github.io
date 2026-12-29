@@ -110,7 +110,7 @@ a:focus-visible, button:focus-visible {
   width: var(--portrait-width);
   height: var(--portrait-height);
   pointer-events: auto;
-  cursor: url("sun.svg?v=ivory") 20 20, pointer;
+  cursor: url("sun.svg?v=warm-white") 20 20, pointer;
   mask-image: linear-gradient(90deg, transparent 4%, #0001 19%, #0008 39%, #000 59%);
 }
 [data-mode="night"] .portrait { cursor: url("moon.svg?v=pearl") 20 20, pointer; }
@@ -128,7 +128,7 @@ a:focus-visible, button:focus-visible {
   position: absolute;
   pointer-events: none;
   opacity: 0;
-  transition: opacity .58s ease;
+  transition: opacity 1.35s cubic-bezier(.34, 0, .32, 1);
 }
 .portrait .sunlight {
   inset: 0;
@@ -141,7 +141,7 @@ a:focus-visible, button:focus-visible {
 .portrait .sunlight.present,
 .portrait .sunlight.present + .relight {
   opacity: 1;
-  transition-duration: .32s;
+  transition: opacity .48s cubic-bezier(.26, .05, .24, 1);
 }
 .portrait::after {
   content: "";
@@ -299,9 +299,9 @@ nav a { min-height: 40px; }
   transition: transform .35s;
 }
 .switch svg, .phase-cursor {
-  --glow: color-mix(in srgb, var(--moon-glow, #747983), var(--sun-glow, #ffce71) calc(var(--warmth) * 100%));
-  --halo: color-mix(in srgb, var(--moon-halo, #a5afbf99), var(--sun-halo, #ffc45abf) calc(var(--warmth) * 100%));
-  color: color-mix(in srgb, var(--moon-fill, #f9fbff), var(--sun-fill, #fff6d6) calc(var(--warmth) * 100%));
+  --glow: color-mix(in srgb, var(--moon-glow, #747983), #f3d9bf calc(var(--warmth) * 100%));
+  --halo: color-mix(in srgb, var(--moon-halo, #a5afbf99), #efccacaa calc(var(--warmth) * 100%));
+  color: color-mix(in srgb, var(--moon-fill, #f9fbff), #fffcf6 calc(var(--warmth) * 100%));
   filter: drop-shadow(0 0 2px var(--glow)) drop-shadow(0 0 5px var(--halo));
 }
 .shadow { transform: translateX(calc(var(--sun-phase) * 20px)); }
@@ -309,9 +309,6 @@ nav a { min-height: 40px; }
 /* Follow the pointer only while the native cursor is changing shape. */
 .phase-cursor {
   /* Match the quieter colors of the native cursor images. */
-  --sun-fill: #fff9e7;
-  --sun-glow: #ffda9a;
-  --sun-halo: #ffd695ad;
   --moon-fill: #fcfcfe;
   --moon-glow: #78797e;
   --moon-halo: #aeafb699;
