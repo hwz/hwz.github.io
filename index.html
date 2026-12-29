@@ -25,7 +25,8 @@
     }
     applyMode(brooklynMode(new Date()))
   </script>
-  <link rel="stylesheet" href="style.css?v=slow-peek">
+  <link rel="stylesheet" href="style.css?v=room-only">
+  <link rel="stylesheet" href="glow.css?v=glyph-26">
   <noscript>
     <style>
       .modes { display: none; }
@@ -34,20 +35,25 @@
       .bio section[data-side="night"] { visibility: visible; opacity: 1; margin-top: 2em; }
     </style>
   </noscript>
-  <script src="light.js?v=full-peek" defer></script>
-  <script src="reflection.js?v=soft-return" defer></script>
+  <script src="light.js?v=light-room" defer></script>
+  <script src="glow.js?v=glyph-light" defer></script>
+  <script src="reflection.js?v=reach" defer></script>
 </head>
 <body>
   <div class="cover">
     <div class="art" aria-hidden="true">
+      <div class="ambient"><div class="reflected"></div></div>
       <div class="portrait">
         <img class="day-photo" src="photo.jpeg" alt="" fetchpriority="high">
         <img class="night-photo" src="photo.jpeg" alt="">
+        <div class="room"><div class="reflected"></div></div>
+        <div class="wood"><div class="reflected"></div></div>
       </div>
       <div class="afterglow"></div>
       <div class="horizon"><div class="sun"></div></div>
       <div class="grain"></div>
     </div>
+    <div class="pointer-light" aria-hidden="true"></div>
     <header>
       <div class="modes" role="group" aria-label="Profile view">
         <button class="switch" type="button" role="switch" aria-checked="false" aria-label="Night mode">
@@ -69,7 +75,7 @@
       <div class="hero-name">
         <span class="background-name" lang="zh-Hans" aria-hidden="true">曾玮</span>
         <h1 aria-label="Helen Wei Zeng">
-          <span class="name-print" aria-hidden="true">Helen Wei<br>Zeng</span>
+          <span class="name-print" aria-hidden="true"><span>Helen</span> <span>Wei</span><br><span>Zeng</span></span>
           <span class="name-neon" aria-hidden="true">Helen Wei<br>Zeng</span>
         </h1>
       </div>
@@ -93,12 +99,5 @@
       </div>
     </main>
   </div>
-  <svg class="phase-cursor" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
-    <mask id="cursor-crescent">
-      <rect width="32" height="32" fill="white"/>
-      <circle class="shadow" cx="21" cy="11" r="11" fill="black"/>
-    </mask>
-    <circle cx="16" cy="16" r="12" fill="currentColor" mask="url(#cursor-crescent)"/>
-  </svg>
 </body>
 </html>

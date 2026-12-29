@@ -1,0 +1,115 @@
+/* The pointer stays native, so text selection and link cursors still work. */
+.pointer-light {
+  pointer-events: none;
+  position: fixed;
+  z-index: -1;
+  inset: -58px auto auto -58px;
+  width: 116px;
+  height: 116px;
+  opacity: 0;
+  background: radial-gradient(closest-side,
+    #fffdf9 0%, #fffdf9b3 12%, #fff4eb57 32%, #ffdfc21b 60%, transparent 100%);
+  transition: opacity .42s;
+  will-change: transform;
+}
+.lit-page .pointer-light { opacity: calc(.76 - var(--sky) * .53); transition-duration: .26s; }
+.lit-page:has(.portrait:hover) .pointer-light { opacity: .18; }
+
+/* Carry a single soft reflection across the feathered edge and onto the wall. */
+.ambient, .room, .wood {
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity .72s ease-out;
+}
+.room { --geometry: url("wall.svg"); }
+.wood { --geometry: url("wood.svg"); }
+.room, .wood {
+  mask: var(--geometry) var(--crop-x) calc(var(--crop-y) * 100%) / cover no-repeat;
+  mix-blend-mode: screen;
+}
+.lit-page .ambient, .lit-page .room, .lit-page .wood {
+  opacity: calc(1 - var(--dusk) * .9);
+  transition-duration: .35s;
+}
+.reflected {
+  position: absolute;
+  width: 480px;
+  height: 480px;
+  top: 0;
+  left: 0;
+  translate: -50% -50%;
+  will-change: transform;
+}
+/* The full sheet changes tone even at the far edge of the window. */
+.ambient .reflected {
+  --near: color-mix(in srgb, #fffffff5, #ffcfaa1e calc(var(--sky) * 100%));
+  --mid: color-mix(in srgb, #fff6ed52, #ffbc9411 calc(var(--sky) * 100%));
+  --far: color-mix(in srgb, #9458490d, #ff957006 calc(var(--sky) * 100%));
+  --edge: color-mix(in srgb, #78514d20, #30171908 calc(var(--sky) * 100%));
+  background: radial-gradient(closest-side, var(--near), var(--mid) 24%, var(--far) 53%, var(--edge) 100%);
+}
+.wood .reflected {
+  background: radial-gradient(closest-side, var(--surface) 0%,
+    color-mix(in srgb, var(--surface) 70%, transparent) 29%,
+    color-mix(in srgb, var(--surface) 24%, transparent) 59%,
+    color-mix(in srgb, var(--surface) 5%, transparent) 82%, transparent);
+}
+.room .reflected {
+  --surface: color-mix(in srgb, #fffdf8, #ffad7a calc(var(--sky) * 100%));
+  background: radial-gradient(closest-side, var(--surface),
+    color-mix(in srgb, var(--surface) 69%, transparent) 14%,
+    color-mix(in srgb, var(--surface) 32%, transparent) 33%,
+    color-mix(in srgb, var(--surface) 12%, transparent) 60%, transparent);
+  opacity: calc(.15 - var(--sky) * .046);
+}
+
+.wood .reflected {
+  --surface: color-mix(in srgb, #fff8ed, #ffb076 calc(var(--sky) * 100%));
+  width: clamp(520px, 53vw, 950px);
+  height: clamp(270px, 30vw, 560px);
+  opacity: calc(.28 - var(--sky) * .08);
+}
+.wood .reflected::after {
+  content: "";
+  position: absolute;
+  inset: 30% 10%;
+  background: radial-gradient(closest-side, #ffecd682, transparent);
+}
+
+@media (prefers-reduced-motion: reduce), (hover: none) {
+  .pointer-light, .room, .wood, .ambient { display: none; }
+}
+
+/* Thin contact shadow at the type, with a softer edge further away. */
+.name-shadow { display: none; }
+@media (any-pointer: fine) and (prefers-reduced-motion: no-preference) {
+  h1 { isolation: isolate; }
+  .name-print > span { display: inline-block; }
+  [data-mode="day"] .name-shadow {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    user-select: none;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .54s;
+  }
+  .lit-page .name-shadow {
+    opacity: calc(.26 * (1 - var(--sky)) * (1 - var(--dusk)) * (1 - var(--name-mix)));
+    transition-duration: .24s;
+  }
+  .name-shadow span {
+    position: absolute;
+    color: transparent;
+    text-shadow:
+      calc(.10 * var(--dx)) calc(.10 * var(--dy)) .014em #31292140,
+      calc(.32 * var(--dx)) calc(.32 * var(--dy)) .024em #31292140,
+      calc(.62 * var(--dx)) calc(.62 * var(--dy)) .032em #31292142,
+      var(--dx) var(--dy) .044em #3129214a;
+  }
+  .name-shadow span::before { content: attr(data-glyph); }
+}

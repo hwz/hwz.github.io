@@ -111,10 +111,8 @@ a:focus-visible, button:focus-visible {
   width: var(--portrait-width);
   height: var(--portrait-height);
   pointer-events: auto;
-  cursor: url("sun.svg?v=warm-white") 20 20, default;
   mask-image: linear-gradient(90deg, transparent 4%, #0001 19%, #0008 39%, #000 59%);
 }
-[data-mode="night"] .portrait { cursor: url("moon.svg?v=pearl") 20 20, default; }
 .portrait img {
   object-fit: cover;
   object-position: var(--crop-x) calc(100% * var(--crop-y));
@@ -318,8 +316,7 @@ nav a { min-height: 40px; }
 }
 .mode[aria-controls="day"] {
   --lit: calc(1 - var(--time));
-  --hint-ink: #fffdfa;
-  --glow-ink: #ffffed;
+  --hint-ink: #ff9080;
   margin-inline-start: .24em;
 }
 @property --shine {
@@ -358,7 +355,7 @@ nav a { min-height: 40px; }
   --sun-glow: #c8c5be;
   --sun-halo: #dbd9d2aa;
 }
-.switch svg, .phase-cursor {
+.switch svg {
   --sun-phase: calc(1 - var(--time));
   --warmth: calc(1 - var(--sky));
   --glow: color-mix(in srgb, var(--moon-glow, #747983), var(--sun-glow, #f3d9bf) calc(var(--warmth) * 100%));
@@ -383,21 +380,6 @@ nav a { min-height: 40px; }
 [data-peek="night"] .switch svg { --preview: -1; }
 [data-peek="day"] .switch svg { --preview: 1; }
 
-/* Follow the pointer only while the native cursor is changing shape. */
-.phase-cursor {
-  /* Match the quieter colors of the native cursor images. */
-  --moon-fill: #fcfcfe;
-  --moon-glow: #78797e;
-  --moon-halo: #aeafb699;
-  display: none;
-  position: fixed;
-  z-index: 1;
-  top: -16px;
-  left: -16px;
-  pointer-events: none;
-}
-.morphing-cursor .portrait { cursor: none; }
-.morphing-cursor .phase-cursor { display: block; }
 @media (hover: hover) {
   a:hover { color: var(--accent); }
 }

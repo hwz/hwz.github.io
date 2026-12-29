@@ -358,22 +358,15 @@
   }
   // Work back through object-fit:cover so the same point on the face
   // responds under any crop, including narrow viewports.
-  const copy = document.querySelector('main')
-  let sourceX, sourceY, spanX, spanY, textEdge
-
-  // Use the rendered text boundary, which can overlap the left side of
-  // the photo. Soften the light before the pointer actually crosses it.
-  function edgeLevel(x, y) {
-    const { width, height, right, top, bottom } = textEdge
-    const dx = Math.max(0, x * width - right)
-    const dy = Math.max(0, top - y * height, y * height - bottom)
-    const distance = Math.min(x * width, Math.hypot(dx, dy))
-    return 0.38 + 0.62 * smoothstep(0, Math.min(112, width * 0.12), distance)
+  let sourceX, sourceY, spanX, spanY
+  // The source can move past the photo edges. Keep a little reflected light
+  // at a distance without imposing an on/off boundary around the text.
+  function reach(x, y) {
+    const distance = Math.hypot(Math.max(0, .44 - x), Math.max(0, -y, y - 1))
+    return 1 / (1 + (distance / .31) ** 2)
   }
   function measure() {
-    const { width, height, left, top } = portrait.getBoundingClientRect()
-    const text = copy.getBoundingClientRect()
-    textEdge = { width, height, right: text.right - left, top: text.top - top, bottom: text.bottom - top }
+    const { width, height } = portrait.getBoundingClientRect()
     const style = getComputedStyle(photo)
     const scale = Math.max(width / photo.naturalWidth, height / photo.naturalHeight)
     spanX = width / scale
@@ -395,7 +388,7 @@
       px: sourceX + x * spanX,
       py: sourceY + y * spanY,
       warm,
-      amount: 255 * (1 - 0.94 * dusk) * lightLevel(x) * edgeLevel(x, y),
+      amount: 255 * (1 - 0.94 * dusk) * lightLevel(x) * reach(x, y),
       tint: rgb(222 + 33 * warm, 236 - 99 * warm, 245 - 182 * warm),
       ink: rgb(14, 22 - 15 * warm, 31 - 23 * warm)
     }
@@ -475,7 +468,6 @@
       if (inside) start()
     })
     resize.observe(portrait)
-    resize.observe(copy)
     // Stay in sync during day/night transitions with a stationary pointer.
     const observer = new MutationObserver(() => {
       if (light === prevMode || frame || reduceMotion.matches) return
@@ -486,10 +478,9 @@
     observer.observe(root, { attributes: true, attributeFilter: ['style'] })
   }
 
-  portrait.addEventListener('pointerenter', move)
-  portrait.addEventListener('pointermove', move)
-  portrait.addEventListener('pointerleave', leave)
-  portrait.addEventListener('pointercancel', leave)
+  window.addEventListener('pointermove', move, { passive: true })
+  root.addEventListener('pointerleave', leave)
+  window.addEventListener('pointercancel', leave)
   window.addEventListener('blur', leave)
   reduceMotion.addEventListener('change', leave)
   fine.addEventListener('change', enable)

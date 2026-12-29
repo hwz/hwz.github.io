@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1118" height="1676" viewBox="0 0 1118 1676">
+  <defs>
+    <filter id="edge"><feGaussianBlur stdDeviation="1.7"/></filter>
+    <linearGradient id="wood" gradientUnits="userSpaceOnUse" x1="0" y1="1180" x2="0" y2="1590">
+      <stop stop-color="white" stop-opacity=".58"/>
+      <stop offset=".19" stop-color="white"/>
+      <stop offset="1" stop-color="white" stop-opacity=".65"/>
+    </linearGradient>
+  </defs>
+  <!-- Leave the cup and the contact shadows under the sleeve intact. -->
+  <g filter="url(#edge)">
+    <path fill="url(#wood)" d="M-16 1260 L176 1183 L325 1185 L325 1196 Q355 1203 385 1196
+      L385 1186 L504 1188 Q505 1211 533 1216 L585 1229 L562 1439 L563 1692 H-16Z"/>
+    <path fill="white" opacity=".47" d="M972 1145 L1007 1144 L1140 1189 V1206 Z"/>
+  </g>
+</svg>

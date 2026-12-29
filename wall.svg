@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1118" height="1676" viewBox="0 0 1118 1676">
+  <defs>
+    <!-- The dark reveal, wood panel and recessed wall reflect different amounts. -->
+    <linearGradient id="plaster" gradientUnits="userSpaceOnUse" x1="0" x2="1118" y1="0" y2="0" gradientTransform="skewX(.8)">
+      <stop stop-color="white" stop-opacity=".62"/>
+      <stop offset=".32" stop-color="white" stop-opacity=".82"/>
+      <stop offset=".53" stop-color="white" stop-opacity=".92"/>
+      <stop offset=".568" stop-color="white" stop-opacity=".20"/>
+      <stop offset=".591" stop-color="white" stop-opacity=".04"/>
+      <stop offset=".6" stop-color="white" stop-opacity=".92"/>
+      <stop offset=".85" stop-color="white"/>
+      <stop offset=".854" stop-color="white" stop-opacity=".3"/>
+      <stop offset="1" stop-color="white" stop-opacity=".23"/>
+    </linearGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="3.4"/></filter>
+  </defs>
+  <!-- Only the room receives indirect light. Keep the figure, table and ledge clear. -->
+  <path filter="url(#soft)" fill="url(#plaster)" d="
+    M -20 -20 H 1140 V 1186 L 1012 1141
+    Q 1025 1120 1011 1099 Q 1004 1032 972 1027
+    L 912 949 Q 874 880 846 884 L 818 886
+    Q 826 829 791 772 Q 743 676 667 698
+    Q 626 706 606 730 Q 559 747 606 829
+    L 611 837 L 612 853 L 624 881 Q 625 906 636 914
+    Q 568 928 570 963 L 534 1039 Q 517 1058 532 1088
+    Q 515 1099 511 1128 L 387 1125 H 322 L -20 1124 Z"/>
+</svg>
