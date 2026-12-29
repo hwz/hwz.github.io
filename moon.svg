@@ -3,7 +3,7 @@
     <rect width="32" height="32" fill="white"/>
     <circle cx="21" cy="11" r="11" fill="black"/>
   </mask>
-  <g style="filter: drop-shadow(0 0 1.6px #747983) drop-shadow(0 0 3px #a5afbf99)">
-    <circle cx="16" cy="16" r="12" fill="#f9fbff" mask="url(#crescent)"/>
+  <g style="filter: drop-shadow(0 0 1.6px #78797e) drop-shadow(0 0 3px #aeafb699)">
+    <circle cx="16" cy="16" r="12" fill="#fcfcfe" mask="url(#crescent)"/>
   </g>
 </svg>
